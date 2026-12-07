@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ordini divise</title>
+<meta name="theme-color" content="#1F4E79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ordini divise">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#F3F1EC;--card:#FFFFFF;--ink:#1D2B3A;--muted:#6B7683;--line:#DEDAD0;--accent:#1F4E79;--accent-fg:#FFFFFF;--soft:#E4EBF3;--danger:#B3261E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181D;--card:#1D232A;--ink:#EAEEF2;--muted:#93A0AD;--line:#2E3741;--accent:#7FB0E0;--accent-fg:#101820;--soft:#26313D;--danger:#F2877F}}
+:root[data-theme="dark"]{--bg:#14181D;--card:#1D232A;--ink:#EAEEF2;--muted:#93A0AD;--line:#2E3741;--accent:#7FB0E0;--accent-fg:#101820;--soft:#26313D;--danger:#F2877F}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:26px;margin:8px 0 14px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.primary,.secondary{width:100%;margin-top:12px;font:inherit;font-weight:700;border-radius:10px;padding:13px}
+.primary{background:var(--accent);color:var(--accent-fg);border:0}
+.secondary{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.big{display:flex;align-items:baseline;justify-content:space-between}
+.big b{font-size:40px;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}
+.name{font-weight:700;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--soft);border-radius:8px;padding:3px 9px;font-size:13px;font-variant-numeric:tabular-nums}
+button.chip{border:1px solid transparent;color:var(--ink);font:inherit;font-size:14px;padding:7px 12px;border-radius:999px}
+button.chip.on{background:var(--accent);color:var(--accent-fg)}
+.pick{margin-top:10px}
+.tot{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1}
+.ctl span{min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;padding:6px}
+.link.danger{color:var(--danger)}
+.edit{display:flex;gap:8px;align-items:center}
+.edit input{flex:1}
+.empty{color:var(--muted);margin:0}
+.tools{display:flex;justify-content:flex-end}
+textarea{width:100%;min-height:110px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;resize:vertical}
+summary{font-weight:700;font-size:17px;cursor:pointer}
+details[open] summary{margin-bottom:10px}
+.check{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--ink)}
+.check input{width:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Ordini divise</h1>
+<p class="sub" id="sync" role="status" style="margin:-8px 0 12px"></p>
+
+<section class="card" aria-label="Nuova riga">
+  <div class="grid">
+    <div class="full"><label for="person">Chi ordina</label>
+      <input id="person" list="people" placeholder="Es. Mario Rossi" autocomplete="off"></div>
+    <div class="full"><label for="model">Modello</label>
+      <input id="model" list="models" placeholder="Es. Polo manica corta" autocomplete="off">
+      <div class="pick" id="pick" hidden>
+        <div class="sub">Tocca un modello già inserito</div>
+        <div class="chips" id="modelChips"></div>
+      </div></div>
+    <div><label for="size">Taglia</label>
+      <input id="size" list="sizes" placeholder="Es. M" autocomplete="off"></div>
+    <div><label for="qty">Quantità</label>
+      <input id="qty" type="number" inputmode="numeric" min="1" value="1"></div>
+  </div>
+  <datalist id="people"></datalist>
+  <datalist id="models"></datalist>
+  <datalist id="sizes"><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>3XL</option></datalist>
+  <button class="primary" id="add">Aggiungi all’ordine</button>
+  <p class="sub" id="msg" role="status" style="margin:8px 0 0"></p>
+</section>
+
+<section class="card">
+  <div class="big"><h2 style="margin:0">Totale generale</h2><b id="grand">0</b></div>
+  <div class="sub" id="grandSub">Nessun capo inserito</div>
+  <button class="secondary" id="export" hidden>Esporta in Excel</button>
+  <p class="sub" id="exportMsg" role="status" style="margin:8px 0 0"></p>
+</section>
+
+<section class="card"><h2>Totale per modello</h2><div id="byModel"></div></section>
+<section class="card"><h2>Totale per taglia</h2><div id="bySize"></div></section>
+<section class="card"><h2>Totale per chi ordina</h2><div id="byPerson"></div></section>
+<section class="card"><h2>Righe inserite</h2><div id="lines"></div>
+  <div class="tools"><button class="link danger" id="reset" hidden>Svuota ordine</button></div></section>
+<details class="card" id="imp">
+  <summary>Importa ordini già inseriti</summary>
+  <p class="sub" style="margin-top:0">Carica un file Excel o CSV con le colonne <b>Chi ordina, Modello, Taglia, Quantità</b> (anche il file esportato da questa pagina), oppure incolla le righe qui sotto: una per riga, colonne separate da tabulazione, punto e virgola o virgola. Vanno bene anche solo Modello, Taglia, Quantità.</p>
+  <label for="file">File Excel o CSV</label>
+  <input id="file" type="file" accept=".xlsx,.xls,.csv">
+  <label for="paste" style="margin-top:12px">Oppure incolla il testo</label>
+  <textarea id="paste" placeholder="Mario Rossi; Polo manica corta; M; 3"></textarea>
+  <label class="check"><input type="checkbox" id="replace"> Sostituisci l’ordine attuale (altrimenti le quantità si sommano)</label>
+  <button class="primary" id="doImport">Importa</button>
+  <p class="sub" id="impMsg" role="status" style="margin:8px 0 0"></p>
+</details>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  var KEY="ordini-divise-v1", SIZES=["XS","S","M","L","XL","XXL","3XL"], NOPERSON="Senza nome";
+  var rows=[], editing=null, downloads=null, remote=null, loaded=false, timer=null, TSKEY=KEY+"-ts";
+  try{ var raw=localStorage.getItem(KEY); if(raw) rows=JSON.parse(raw)||[]; }catch(e){ rows=[]; }
+  rows.forEach(function(r){ if(typeof r.person!=="string") r.person=""; });
+
+  var $=function(id){return document.getElementById(id)};
+  function setSync(t){ $("sync").textContent=t; }
+  function localTs(){ try{ return parseInt(localStorage.getItem(TSKEY)||"0",10)||0; }catch(e){ return 0; } }
+  function save(){
+    try{ localStorage.setItem(KEY,JSON.stringify(rows)); localStorage.setItem(TSKEY,String(Date.now())); }catch(e){}
+    pushRemote();
+  }
+  function pushRemote(){
+    if(!remote||!loaded) return;
+    setSync("Salvataggio in corso…");
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      remote.set({rows:rows,updatedAt:localTs()||Date.now()})
+        .then(function(){ setSync("Tutto salvato nel tuo account"); })
+        .catch(function(){ setSync("Salvataggio online non riuscito: i dati restano su questo dispositivo e verranno ritentati alla prossima modifica."); });
+    },500);
+  }
+  function initSync(){
+    if(!(window.claude&&window.claude.use)){ setSync("Salvato solo su questo dispositivo."); return; }
+    var tmo=setTimeout(function(){ if(!loaded) setSync("Salvataggio online non raggiungibile: i dati restano su questo dispositivo."); },10000);
+    Promise.all([window.claude.use("db"),window.claude.use("user")]).then(function(r){
+      var db=r[0], user=r[1];
+      if(!db||!user) throw new Error("unavailable");
+      return user.id().then(function(id){
+        if(!id) throw new Error("no id");
+        remote=db.doc("data/users/"+id+"/order");
+        return remote.get();
+      });
+    }).then(function(snap){
+      clearTimeout(tmo);
+      var d=snap.exists?snap.data():null;
+      var rrows=d&&Array.isArray(d.rows)?d.rows:null, rts=d&&typeof d.updatedAt==="number"?d.updatedAt:0;
+      loaded=true;
+      if(rrows&&rts>localTs()){
+        rows=rrows; rows.forEach(function(x){ if(typeof x.person!=="string") x.person=""; });
+        try{ localStorage.setItem(KEY,JSON.stringify(rows)); localStorage.setItem(TSKEY,String(rts)); }catch(e){}
+        editing=null; render(); setSync("Ordine ripristinato dal tuo account");
+      } else if(rows.length||rrows){
+        pushRemote();
+      } else {
+        setSync("Salvataggio online attivo");
+      }
+    }).catch(function(){
+      clearTimeout(tmo); remote=null;
+      setSync("Salvato solo su questo dispositivo: apri la pagina da Claude con il tuo account per salvarlo anche online.");
+    });
+  }
+  function norm(s){return s.trim().replace(/\s+/g," ")}
+  function low(s){return s.toLowerCase()}
+  function rowKey(r){return low(r.model)+"|"+r.size+"|"+low(r.person||"")}
+  function sizeRank(s){var i=SIZES.indexOf(s.toUpperCase()); if(i>=0) return [0,i,s]; var n=parseFloat(s); return isNaN(n)?[2,0,s]:[1,n,s];}
+  function cmpSize(a,b){var x=sizeRank(a),y=sizeRank(b); return x[0]-y[0]||x[1]-y[1]||x[2].localeCompare(y[2]);}
+  function el(tag,cls,text){var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e;}
+  function mergeRows(){
+    var map={}, out=[];
+    rows.forEach(function(r){var k=rowKey(r); if(map[k]) map[k].qty+=r.qty; else {map[k]=r; out.push(r);}});
+    rows=out;
+  }
+  function existing(field,value){
+    var f=rows.find(function(r){return low(r[field]||"")===low(value)});
+    return f?f[field]:value;
+  }
+
+  function add(){
+    var p=norm($("person").value), m=norm($("model").value), s=norm($("size").value).toUpperCase(), q=parseInt($("qty").value,10);
+    var msg=$("msg"); msg.textContent="";
+    if(!p){msg.textContent="Inserisci chi ordina."; $("person").focus(); return;}
+    if(!m||!s){msg.textContent="Inserisci modello e taglia."; return;}
+    if(!(q>0)){msg.textContent="La quantità deve essere almeno 1."; return;}
+    p=existing("person",p); m=existing("model",m);
+    rows.push({person:p,model:m,size:s,qty:q}); mergeRows();
+    save(); $("model").value=m; $("size").value=""; $("qty").value="1"; $("size").focus(); render();
+    msg.textContent="Aggiunto: "+q+" × "+m+" ("+s+") per "+p;
+  }
+  function change(r,d){ r.qty+=d; if(r.qty<=0) rows.splice(rows.indexOf(r),1); save(); render(); }
+
+  function rename(oldKey,newName){
+    newName=norm(newName); if(!newName) return false;
+    var nk=low(newName);
+    rows.forEach(function(r){ if(low(r.model)===oldKey) r.model=newName; });
+    rows.forEach(function(r){ if(low(r.model)===nk) r.model=newName; });
+    mergeRows(); save(); return true;
+  }
+
+  function agg(){
+    var a={byM:{},byS:{},byP:{},total:0};
+    rows.forEach(function(r){
+      var mk=low(r.model); a.byM[mk]=a.byM[mk]||{name:r.model,total:0,sizes:{}};
+      a.byM[mk].total+=r.qty; a.byM[mk].sizes[r.size]=(a.byM[mk].sizes[r.size]||0)+r.qty;
+      a.byS[r.size]=(a.byS[r.size]||0)+r.qty;
+      var pn=r.person||NOPERSON, pk=low(pn); a.byP[pk]=a.byP[pk]||{name:pn,total:0,items:{}};
+      a.byP[pk].total+=r.qty; var ik=r.model+" "+r.size; a.byP[pk].items[ik]=(a.byP[pk].items[ik]||0)+r.qty;
+      a.total+=r.qty;
+    });
+    return a;
+  }
+
+  function renderChips(){
+    var box=$("modelChips"); box.textContent="";
+    var names={}; rows.forEach(function(r){names[low(r.model)]=r.model});
+    var list=Object.keys(names).map(function(k){return names[k]}).sort(function(a,b){return a.localeCompare(b)});
+    $("pick").hidden=!list.length;
+    var cur=low(norm($("model").value));
+    list.forEach(function(n){
+      var b=el("button","chip"+(low(n)===cur?" on":""),n); b.type="button";
+      b.onclick=function(){$("model").value=n; renderChips(); $("size").focus();};
+      box.appendChild(b);
+    });
+  }
+
+  function fillList(id,values){
+    var dl=$(id); dl.textContent="";
+    values.forEach(function(v){var o=el("option"); o.value=v; dl.appendChild(o);});
+  }
+
+  function render(){
+    var a=agg();
+    $("grand").textContent=a.total;
+    $("grandSub").textContent=rows.length? rows.length+(rows.length===1?" riga":" righe")+" nell’ordine":"Nessun capo inserito";
+    $("export").disabled=!rows.length;
+
+    var seenM={},seenP={};
+    rows.forEach(function(r){seenM[low(r.model)]=r.model; if(r.person) seenP[low(r.person)]=r.person;});
+    fillList("models",Object.keys(seenM).map(function(k){return seenM[k]}));
+    fillList("people",Object.keys(seenP).map(function(k){return seenP[k]}));
+    renderChips();
+
+    var bm=$("byModel"); bm.textContent="";
+    var mk=Object.keys(a.byM).sort(function(x,y){return a.byM[x].name.localeCompare(a.byM[y].name)});
+    if(!mk.length) bm.appendChild(el("p","empty","Aggiungi una riga per vedere i totali."));
+    mk.forEach(function(k){
+      var m=a.byM[k], row=el("div","row");
+      if(editing===k){
+        var ed=el("div","edit grow"), inp=el("input"); inp.value=m.name; inp.setAttribute("aria-label","Nuovo nome del modello");
+        var ok=el("button","link","Salva"), no=el("button","link","Annulla");
+        var commit=function(){ if(rename(k,inp.value)){editing=null; render();} };
+        ok.onclick=commit; no.onclick=function(){editing=null; render();};
+        inp.addEventListener("keydown",function(e){ if(e.key==="Enter") commit(); if(e.key==="Escape"){editing=null; render();} });
+        ed.appendChild(inp); ed.appendChild(ok); ed.appendChild(no); row.appendChild(ed);
+        bm.appendChild(row); setTimeout(function(){inp.focus(); inp.select();},0); return;
+      }
+      var left=el("div","grow"), chips=el("div","chips");
+      left.appendChild(el("div","name",m.name));
+      Object.keys(m.sizes).sort(cmpSize).forEach(function(s){chips.appendChild(el("span","chip",s+" × "+m.sizes[s]))});
+      left.appendChild(chips);
+      var right=el("div","right"), ren=el("button","link","Rinomina");
+      ren.onclick=function(){editing=k; render();};
+      right.appendChild(el("div","tot",m.total)); right.appendChild(ren);
+      row.appendChild(left); row.appendChild(right); bm.appendChild(row);
+    });
+
+    var bs=$("bySize"); bs.textContent="";
+    var sk=Object.keys(a.byS).sort(cmpSize);
+    if(!sk.length) bs.appendChild(el("p","empty","—"));
+    sk.forEach(function(s){var row=el("div","row"); row.appendChild(el("div","name","Taglia "+s)); row.appendChild(el("div","tot",a.byS[s])); bs.appendChild(row);});
+
+    var bp=$("byPerson"); bp.textContent="";
+    var pk=Object.keys(a.byP).sort(function(x,y){return a.byP[x].name.localeCompare(a.byP[y].name)});
+    if(!pk.length) bp.appendChild(el("p","empty","—"));
+    pk.forEach(function(k){
+      var p=a.byP[k], row=el("div","row"), left=el("div","grow"), chips=el("div","chips");
+      left.appendChild(el("div","name",p.name));
+      Object.keys(p.items).forEach(function(i){chips.appendChild(el("span","chip",i+" × "+p.items[i]))});
+      left.appendChild(chips); row.appendChild(left); row.appendChild(el("div","tot",p.total)); bp.appendChild(row);
+    });
+
+    var ln=$("lines"); ln.textContent="";
+    if(!rows.length) ln.appendChild(el("p","empty","Nessuna riga."));
+    rows.forEach(function(r){
+      var row=el("div","row"), left=el("div","grow");
+      left.appendChild(el("div","name",r.model)); left.appendChild(el("div","sub","Taglia "+r.size+" · "+(r.person||NOPERSON)));
+      var ctl=el("div","ctl"), minus=el("button",null,"−"), plus=el("button",null,"+");
+      minus.setAttribute("aria-label","Diminuisci"); plus.setAttribute("aria-label","Aumenta");
+      minus.onclick=function(){change(r,-1)}; plus.onclick=function(){change(r,1)};
+      ctl.appendChild(minus); ctl.appendChild(el("span",null,r.qty)); ctl.appendChild(plus);
+      row.appendChild(left); row.appendChild(ctl); ln.appendChild(row);
+    });
+    $("reset").hidden=!rows.length;
+  }
+
+  function buildWorkbook(){
+    var X=window.XLSX, a=agg(), wb=X.utils.book_new();
+    var sizes=Object.keys(a.byS).sort(cmpSize);
+
+    var s1=[["Chi ordina","Modello","Taglia","Quantità"]];
+    rows.slice().sort(function(x,y){return (x.person||"").localeCompare(y.person||"")||x.model.localeCompare(y.model)||cmpSize(x.size,y.size)})
+      .forEach(function(r){s1.push([r.person||NOPERSON,r.model,r.size,r.qty])});
+    s1.push(["","","Totale",a.total]);
+    var w1=X.utils.aoa_to_sheet(s1); w1["!cols"]=[{wch:22},{wch:26},{wch:10},{wch:12}];
+    X.utils.book_append_sheet(wb,w1,"Ordine");
+
+    var s2=[["Modello"].concat(sizes,["Totale"])];
+    Object.keys(a.byM).sort(function(x,y){return a.byM[x].name.localeCompare(a.byM[y].name)}).forEach(function(k){
+      var m=a.byM[k]; s2.push([m.name].concat(sizes.map(function(s){return m.sizes[s]||""}),[m.total]));
+    });
+    s2.push(["Totale"].concat(sizes.map(function(s){return a.byS[s]}),[a.total]));
+    var w2=X.utils.aoa_to_sheet(s2); w2["!cols"]=[{wch:26}].concat(sizes.map(function(){return {wch:7}}),[{wch:10}]);
+    X.utils.book_append_sheet(wb,w2,"Per modello");
+
+    var s3=[["Taglia","Totale"]]; sizes.forEach(function(s){s3.push([s,a.byS[s]])}); s3.push(["Totale",a.total]);
+    var w3=X.utils.aoa_to_sheet(s3); w3["!cols"]=[{wch:12},{wch:10}];
+    X.utils.book_append_sheet(wb,w3,"Per taglia");
+
+    var s4=[["Chi ordina","Totale"]];
+    Object.keys(a.byP).sort(function(x,y){return a.byP[x].name.localeCompare(a.byP[y].name)}).forEach(function(k){s4.push([a.byP[k].name,a.byP[k].total])});
+    s4.push(["Totale",a.total]);
+    var w4=X.utils.aoa_to_sheet(s4); w4["!cols"]=[{wch:26},{wch:10}];
+    X.utils.book_append_sheet(wb,w4,"Per chi ordina");
+    return wb;
+  }
+
+  var shared=false;
+  function saveBlob(blob,name){
+    shared=false;
+    try{
+      var f=new File([blob],name,{type:blob.type});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        shared=true; navigator.share({files:[f],title:name}).catch(function(){}); return;
+      }
+    }catch(e){}
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
+  }
+  function sortedRows(){
+    return rows.slice().sort(function(x,y){return (x.person||"").localeCompare(y.person||"")||x.model.localeCompare(y.model)||cmpSize(x.size,y.size)});
+  }
+  function toCsv(){
+    var q=function(v){v=String(v); return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    var lines=[["Chi ordina","Modello","Taglia","Quantità"]];
+    sortedRows().forEach(function(r){lines.push([r.person||NOPERSON,r.model,r.size,r.qty])});
+    return "\ufeff"+lines.map(function(l){return l.map(q).join(";")}).join("\r\n");
+  }
+  function exportXlsx(){
+    var m=$("exportMsg"); m.textContent="";
+    if(!rows.length) return;
+    var d=new Date(), pad=function(n){return String(n).padStart(2,"0")};
+    var base="ordine-divise-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    if(window.XLSX){
+      try{
+        var buf=window.XLSX.write(buildWorkbook(),{bookType:"xlsx",type:"array"});
+        saveBlob(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),base+".xlsx");
+        m.textContent="File creato: "+base+".xlsx"+(shared?" · nel foglio che si apre scegli “Salva su File”.":""); return;
+      }catch(e){}
+    }
+    saveBlob(new Blob([toCsv()],{type:"text/csv;charset=utf-8"}),base+".csv");
+    m.textContent="Senza connessione non posso creare l’Excel: ho creato un CSV, che Excel apre comunque."+(shared?" Nel foglio che si apre scegli “Salva su File”.":"");
+  }
+
+  function importRows(aoa){
+    var out=[];
+    aoa.forEach(function(c){
+      c=c.map(function(x){return x==null?"":String(x).trim()});
+      while(c.length&&c[c.length-1]==="") c.pop();
+      var p,m,s,q;
+      if(c.length>=4){p=c[0];m=c[1];s=c[2];q=c[3];}
+      else if(c.length===3){p="";m=c[0];s=c[1];q=c[2];}
+      else return;
+      var n=parseInt(q,10);
+      if(!m||!s||!(n>0)||low(s)==="totale") return;
+      out.push({person:norm(p),model:norm(m),size:norm(s).toUpperCase(),qty:n});
+    });
+    if(!out.length) return null;
+    if($("replace").checked) rows=[];
+    var caps=0;
+    out.forEach(function(r){ r.person=existing("person",r.person); r.model=existing("model",r.model); rows.push(r); caps+=r.qty; });
+    mergeRows(); editing=null; save(); render();
+    return {lines:out.length,items:caps};
+  }
+  function parseText(t){
+    return t.split(/\r?\n/).filter(function(l){return l.trim()}).map(function(l){
+      var sep=l.indexOf("\t")>=0?"\t":(l.indexOf(";")>=0?";":",");
+      return l.split(sep);
+    });
+  }
+  function showImport(res){
+    $("impMsg").textContent = res ? "Importate "+res.lines+(res.lines===1?" riga":" righe")+" ("+res.items+" capi)."
+      : "Non ho trovato righe valide: controlla le colonne e che la quantità sia un numero.";
+  }
+  $("doImport").onclick=function(){
+    var f=$("file").files&&$("file").files[0], txt=$("paste").value;
+    $("impMsg").textContent="";
+    if(f){
+      if(/\.csv$/i.test(f.name)){
+        f.text().then(function(t){ showImport(importRows(parseText(t.replace(/^\ufeff/,"")))); $("file").value=""; })
+         .catch(function(){ $("impMsg").textContent="Non riesco a leggere questo file."; });
+        return;
+      }
+      if(!window.XLSX){ $("impMsg").textContent="Senza connessione posso leggere solo file CSV o testo incollato."; return; }
+      f.arrayBuffer().then(function(buf){
+        var wb=window.XLSX.read(buf,{type:"array"});
+        var name=wb.SheetNames.indexOf("Ordine")>=0?"Ordine":wb.SheetNames[0];
+        var aoa=window.XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:""});
+        showImport(importRows(aoa));
+        $("file").value="";
+      }).catch(function(){ $("impMsg").textContent="Non riesco a leggere questo file."; });
+    } else if(txt.trim()){
+      var res=importRows(parseText(txt)); showImport(res); if(res) $("paste").value="";
+    } else {
+      $("impMsg").textContent="Scegli un file o incolla qualche riga.";
+    }
+  };
+
+  var armed=false;
+  $("reset").onclick=function(){
+    var b=$("reset");
+    if(!armed){armed=true; b.textContent="Tocca ancora per confermare"; setTimeout(function(){armed=false; b.textContent="Svuota ordine"},3000); return;}
+    rows=[]; editing=null; armed=false; b.textContent="Svuota ordine"; save(); render();
+  };
+  $("add").onclick=add;
+  $("export").onclick=exportXlsx;
+  $("model").addEventListener("input",renderChips);
+  ["person","model","size","qty"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter") add();});});
+
+  $("export").hidden=false;
+  render();
+  setSync("Dati salvati su questo dispositivo, anche senza connessione.");
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+ORDINI DIVISE - app per iPhone (PWA)
+
+1. Metti TUTTI i file di questa cartella su un sito con indirizzo https
+   (devono stare insieme nella stessa cartella):
+   - GitHub Pages (gratis): crea un repository, carica i file, poi
+     Settings > Pages > Deploy from a branch > main.
+   - oppure Netlify Drop (gratis): trascina la cartella su app.netlify.com/drop
+     dal computer.
+2. Sull'iPhone apri l'indirizzo con SAFARI (non da altre app).
+3. Tocca Condividi > "Aggiungi alla schermata Home" > Aggiungi.
+4. Apri l'icona "Divise" dalla Home: funziona a schermo intero e anche senza rete.
+
+Note
+- I dati restano su quell'iPhone, dentro l'app sulla Home. Quelli inseriti
+  aprendo il sito in Safari non passano nell'app: importali con Importa.
+- Fai ogni tanto "Esporta in Excel" come copia di sicurezza.
+- Per aggiornare l'app cambia il numero di versione in sw.js (ordini-divise-v1 -> v2).
